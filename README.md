@@ -20,13 +20,13 @@ npx skills add marmer/skills --skill opencode-project-icon --global
 
 | Skill | What it does |
 |---|---|
-| [opencode-project-icon](skills/opencode-project-icon/SKILL.md) | Proposes icons for your OpenCode Desktop projects, previews them at sidebar size and sets the ones you pick. Draws symbols or uses an official logo. |
+| [opencode-project-icon](skills/opencode-project-icon/SKILL.md) | Proposes icons for your OpenCode Desktop projects, previews them at sidebar size and sets the ones you pick. Draws symbols or uses an official logo. Reaches several OpenCode servers and can frame their icons in a colour per machine. |
 | [orchestrate](skills/orchestrate/SKILL.md) | Turns the session into a coordinator that delegates to subagents. On first use you agree, globally or per project, which models may do what: confidentiality, upper limit, effort and when to move to a stronger model. |
 | [worktree-only](skills/worktree-only/SKILL.md) | Keeps all changes of a task in its own git worktree and leaves the branch there for you. |
 
 You start them yourself, for example with `/opencode-project-icon`; the agent does not reach for them on its own.
 
-`opencode-project-icon` needs Node.js 22 or newer and OpenCode v2. ImageMagick 7 (`magick`) is needed for images other than SVG, and to tell which colour an existing icon shows.
+`opencode-project-icon` needs Node.js 22 or newer and OpenCode v2. ImageMagick 7 (`magick`) is needed for images other than SVG, and to tell which colour an existing icon shows. Several servers and frames are optional, see [environments.md](skills/opencode-project-icon/environments.md).
 
 ## External skills
 
