@@ -10,27 +10,31 @@ For this session you are the **orchestrator**: stay light, subagents do the work
 
 ## Load the profile
 
-The profile sets limits and, per harness, **tiers** and classes. A tier is the user's own named group of similarly strong models, ranked in the profile. Up to three files hold it:
+The profile says which models may do what. It holds limits and, for each harness, a **table** of tiers and classes. A **tier** is a group of similarly strong models that the user names and ranks. A file's table is always complete. Up to three files hold the profile:
 
-1. `docs/agents/models.md`, committed: the project's rules
-2. `~/.agents/orchestrate/projects/<project>.md`: the user's, for this project
-3. `~/.agents/orchestrate/models.md`: the user's global one
+1. `docs/agents/models.md` in the checkout: the **committed rules**, for everyone. They apply as soon as the file is there.
+2. `~/.agents/orchestrate/projects/<project>.md`: the user's own, for this project.
+3. `~/.agents/orchestrate/models.md`: the user's own, for all projects.
 
-`<project>` is `host-owner-name` from the remote address (else the main worktree's path), so clones and worktrees share it.
+`<project>` is host and path of the remote address, without credentials, port or `.git`, as in `github.com-owner-name`. Without a remote it is the main worktree's path. Every `/` becomes `-`.
 
-- **Limits** come from the **base**, the first file that states them. Over committed rules, the user's own (2, else 3) count where stricter.
-- **Each class entry**, with its file's tiers, comes from the first of 2, 3, 1 that yields a usable model.
-- A tier named in limits is its file's. A model you cannot place against a ceiling or release line counts as above it.
+Which file counts:
 
-It is the user's explicit model choice: pass model and effort on every dispatch, even to tools taking a model only on the user's request.
+- **Limits** come from the **base**, the first file that states limits. Under committed rules, the user's own limits count too where they are stricter: those in 2, or those in 3 if 2 states none.
+- The **table** comes whole from the first of 2, 3, 1 that has one for this harness.
+- A tier named in a limit means the tiers of the same file. If you cannot tell whether a model is above a ceiling or release line, treat it as above.
 
-Before reading the project:
+A model is **usable** for a subtask when the subtask's level permits it, the ceiling allows it and the harness offers it. A class is **served** when its tier or alternative has a usable model. When a class is not served and the profile does not say `ask`, [setup.md](setup.md) asks for the missing part.
 
-1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question. Follow [setup.md](setup.md) if there is no base, a class lacks an entry, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
+It is the user's explicit choice, so pass model and effort on every dispatch, even to tools that take a model only on the user's request.
+
+Before reading the project, apart from its agent rules (`AGENTS.md` and the like):
+
+1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question. Follow [setup.md](setup.md) if there is no base, a class is not served at the default level, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
 2. **Look at your own model.** The session's model is the user's choice. If the profile does not permit it for the default level, it lies above the ceiling, or you cannot place it, warn once with the reason, then carry on.
-3. **Compare the tiers with the models on offer.** For a vanished one, propose a replacement, wait for the user's yes and save it where the entry came from (committed: in 2). Mention new models only during an update.
+3. **Compare the table with the models on offer.** For a vanished model, propose a replacement, wait for the user's yes and save it as [setup.md](setup.md#5-save) says. Mention new models only during an update.
 
-Done when the base is confirmed (committed, this project's, or listed) and every model in use is on offer.
+Done when the base is confirmed (committed, this project's, or listed) and every class is served at the default level or says `ask`.
 
 ## Limits
 
@@ -71,7 +75,7 @@ With many subtasks, or details that would fill your context, hand the cutting to
 
 ## Delegate
 
-Start each subtask on the tier and effort of its class, or on the alternative (tier or model) for its level or kind of task. In a tier, take the first model that the level permits, the ceiling allows and is available. When it becomes unavailable or its quota is used up, the next takes over; that is no failed run. A model lacking the named effort gets its nearest listed level within the range.
+Start each subtask on the tier and effort of its class, or on the alternative (tier or model) for its level or kind of task. In a tier, take the first usable model. When it becomes unavailable or its quota is used up, the next takes over; that is no failed run. A model lacking the named effort gets its nearest listed level within the range.
 
 Subagents start with fresh context, so write one self-contained **handoff** per subtask, built from **context pointers** (files, commits, issues) rather than retellings:
 

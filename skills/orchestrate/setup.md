@@ -2,13 +2,13 @@
 
 The profile records which models may do what. Limits are written once; tiers and classes belong to a **harness** (OpenCode, Claude Code, Copilot CLI, …) and are written once per harness.
 
-The files listed under "Load the profile" in [SKILL.md](SKILL.md) share one [format](#format); one in the user's home may hold tiers and classes only.
+The files listed under "Load the profile" in [SKILL.md](SKILL.md) share one [format](#format); one of the user's own may hold only a table.
 
 Enter at the step that fits:
 
 - **No base**: all steps.
 - **Own rules for this project**: all steps, with the global profile as the proposal.
-- **A class lacks an entry**: steps 1, 4 and 5, for the missing part only; the limits stand. Map this harness's provider and model names to those in the limits, have the user confirm the mapping, and save it under the harness's heading, with the rows of every tier it names. For a provider without an entry in the limits, do steps 2 and 3 as well; committed rules stay as binding as they are.
+- **No table for this harness, or a class is not served**: steps 1, 4 and 5, for the missing part only; the limits stand. Start from the table in use and take proposals from the other files' tables. Map this harness's provider and model names to those in the limits and have the user confirm the mapping. For a provider without an entry in the limits, do steps 2 and 3 as well; committed rules stay as binding as they are.
 - **Update requested**: all steps, with the current profile as the proposal. Over committed rules, ask whether the change is for this user or for everyone. Changing the global one affects every project that uses it; when the change concerns only this project, offer own rules instead. Name what is new, gone, or placed differently at today's prices.
 
 ## Is the global profile enough?
@@ -65,11 +65,14 @@ Done when the user has confirmed the whole proposal.
 
 ## 5. Save
 
-An update is saved in the file it changes. Over committed rules, what this user adds or changes for themselves goes to their file for this project; a missing part otherwise goes to the base.
+A table is always saved whole: to change a part, such as a replaced model, copy the table in use and change the copy. Where a change goes:
+
+- **Under committed rules**: into the user's file for this project (2). It goes into the committed file only when the user wants it for everyone.
+- **Otherwise**: limits into the base; a table into file 2 where that exists, else into the global file.
 
 For new rules, let the user choose:
 
-- **Global** (`~/.agents/orchestrate/models.md`): every project without rules of its own. Leave out paths of single projects, and add this project to "Confirmed for". Offered when no base exists.
+- **Global** (`~/.agents/orchestrate/models.md`): every project without rules of its own. Add this project to "Confirmed for". Offered when no base exists and this project has no stricter paths of its own; with such paths it gets its own file.
 - **This project, this user** (`~/.agents/orchestrate/projects/<project>.md`).
 - **This project, everyone** (`docs/agents/models.md`): write it and offer to commit. For a public repo, point out that provider names can be internal.
 
