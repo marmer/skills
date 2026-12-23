@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Installs this repo with `npx skills add` into an empty project and compares the result with skills/.
+// Installs this repo with `npx skills add` into an empty project and compares the result with the skills it offers.
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { basename, join, resolve } from "node:path"
 
 const CLI = "skills@1.12.2"
 const repo = resolve(import.meta.dirname, "..")
-const names = readdirSync(join(repo, "skills"))
+const { plugins } = JSON.parse(readFileSync(join(repo, ".claude-plugin/marketplace.json"), "utf8"))
+const sources = plugins.flatMap((p) => p.skills).map((path) => join(repo, path))
 const project = mkdtempSync(join(tmpdir(), "skills-install-"))
 const files = (dir) =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -21,8 +22,8 @@ try {
     cwd: project,
     stdio: ["ignore", "ignore", "inherit"],
   })
-  for (const name of names) {
-    const source = join(repo, "skills", name)
+  for (const source of sources) {
+    const name = basename(source)
     const installed = join(project, ".agents/skills", name)
     if (!existsSync(installed)) problems.push(`${name}: not installed`)
     else
@@ -38,4 +39,4 @@ if (problems.length) {
   console.error(problems.join("\n"))
   process.exit(1)
 }
-console.log(`Installable: ${names.join(", ")}`)
+console.log(`Installable: ${sources.map((s) => basename(s)).join(", ")}`)

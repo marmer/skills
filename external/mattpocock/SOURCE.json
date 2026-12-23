@@ -1,0 +1,118 @@
+{
+  "repo": "https://github.com/mattpocock/skills",
+  "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+  "license": "MIT",
+  "licenseFiles": {
+    "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+  },
+  "skills": {
+    "ask-matt": {
+      "path": "skills/engineering/ask-matt",
+      "sha256": "129e3c9ef5172dd2bd97e6b74258fcfa1a54feaea22bc9faaa100390c1d88144"
+    },
+    "diagnosing-bugs": {
+      "path": "skills/engineering/diagnosing-bugs",
+      "sha256": "29faf0d352422aa58beb0ce4666a49bdfdd5d2cc065c9dfe9be7b7e89fbdf584"
+    },
+    "grill-with-docs": {
+      "path": "skills/engineering/grill-with-docs",
+      "sha256": "2dff19547f0f72000f8b88868e21b7d76c27cf5c7ececc6edf4042bbe06157ac"
+    },
+    "triage": {
+      "path": "skills/engineering/triage",
+      "sha256": "9c6b69d13831d354c1a62eaa047e3160617f9b035d411555268a343b51e96a0c"
+    },
+    "improve-codebase-architecture": {
+      "path": "skills/engineering/improve-codebase-architecture",
+      "sha256": "00c852e8b40ce9a6cf9d7b91aab149a7c73c25ff1a01c0231dee957e1b8ccf4f"
+    },
+    "setup-matt-pocock-skills": {
+      "path": "skills/engineering/setup-matt-pocock-skills",
+      "sha256": "36c2186ab378a3fbda5994cefdf4f40a410f3c154a8b191a27375941d3bcbc7e"
+    },
+    "tdd": {
+      "path": "skills/engineering/tdd",
+      "sha256": "d095135f0e4e2ceb731cb101a5c95a2d7ebaeda1b131ee25d3c51276d7cbeec3"
+    },
+    "to-spec": {
+      "path": "skills/engineering/to-spec",
+      "sha256": "f525dab8b9bd3961aa4813d8568ef6184f6e24aad5a020e129165ca6c220f836"
+    },
+    "to-tickets": {
+      "path": "skills/engineering/to-tickets",
+      "sha256": "3ebd42526b5975f9cd2faec3ec438e5a32f98dc44e70ba2b5390346cd82ed133"
+    },
+    "wayfinder": {
+      "path": "skills/engineering/wayfinder",
+      "sha256": "94d55460887f2e560f7e0b51378ae5c76e5d7c5e55259be6bb89b9c43f87e708"
+    },
+    "implement": {
+      "path": "skills/engineering/implement",
+      "sha256": "d694ebdba8796fc2a10ee45f40b05c226f69dc78565208a393700e9ed3d9a997"
+    },
+    "implement-spec": {
+      "path": "skills/engineering/implement-spec",
+      "sha256": "5824144d7f58f92d9b981d717bb5186def9c7bbbf2962ef028384c6f1fe3b596"
+    },
+    "prototype": {
+      "path": "skills/engineering/prototype",
+      "sha256": "8ce8c3f363292b5dc45b03c5e9a2ae17ff63979e49998eecc755d3d7998f1ce2"
+    },
+    "research": {
+      "path": "skills/engineering/research",
+      "sha256": "f2d6425b15cf3100d5c3eb4305a8e817174b8e5fa1fde6e06ad4b61321c32a60"
+    },
+    "domain-modeling": {
+      "path": "skills/engineering/domain-modeling",
+      "sha256": "fd1f1e289ba7222efab2ba0ca75929021acc3fa403e81921bf3a0e97c436a6b8"
+    },
+    "codebase-design": {
+      "path": "skills/engineering/codebase-design",
+      "sha256": "61f4936a45f334e894fe4c7e9b1bbaf509c1b451c2f8bddf91e563ac6ae82422"
+    },
+    "code-review": {
+      "path": "skills/engineering/code-review",
+      "sha256": "584bf4da6aafdd2547d103e4201a34cb7426e9ec8e1a8e37afbb8c2e579a4dbd"
+    },
+    "pr": {
+      "path": "skills/engineering/pr",
+      "sha256": "fd6364a4c6714b4978b23abcbb170eaddeb99da87f2efee1f6e9baf9dfc2a446"
+    },
+    "retro": {
+      "path": "skills/engineering/retro",
+      "sha256": "8453fe3cad96ed9bc4914273060fb12bd8e5cce8b186db598a5d73c4271f1e30"
+    },
+    "wizard": {
+      "path": "skills/engineering/wizard",
+      "sha256": "517e85cf9ff6a94ace0d51632f7be0cc7f0e2533ceb71d3dc08795dfde45d320"
+    },
+    "grill-me": {
+      "path": "skills/productivity/grill-me",
+      "sha256": "14c292fe16c0aed833cbbabb0983515c8d665fb6061d9755b13dba870363323b"
+    },
+    "grilling": {
+      "path": "skills/productivity/grilling",
+      "sha256": "b97636c197d5c756bce6cf25303c078e0bab4ccdb32ccd29a65a14f814344cbb"
+    },
+    "handoff": {
+      "path": "skills/productivity/handoff",
+      "sha256": "c1411f89bcc5e9dc8762f8409e4b8f93353be13efe78253d236de7e79a61694e"
+    },
+    "teach": {
+      "path": "skills/productivity/teach",
+      "sha256": "452c4701f458107e3dd8d8c89124048337b276cc8a9c79dbb1e52af75a56b4cc"
+    },
+    "to-questionnaire": {
+      "path": "skills/productivity/to-questionnaire",
+      "sha256": "560491db9f48174ca9f7b5dd1444bc9c3cb7ac2d9e3e673e48289ef3221f164e"
+    },
+    "wait-what": {
+      "path": "skills/productivity/wait-what",
+      "sha256": "7eb4f8dd850b68708fb62fe2d7486b633246bd388e745f6cb6744d47b7a73b2c"
+    },
+    "writing-for-agents": {
+      "path": "skills/productivity/writing-for-agents",
+      "sha256": "dc53f07d1f662137317789b9b5d74cfcc26dbcfc15038a7faf676c844d8638e8"
+    }
+  }
+}

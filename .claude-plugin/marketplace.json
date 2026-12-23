@@ -1,0 +1,67 @@
+{
+  "name": "marmer",
+  "owner": {
+    "name": "Mariano Mertinat"
+  },
+  "plugins": [
+    {
+      "name": "marmer",
+      "description": "Skills maintained in this repo",
+      "source": "./",
+      "skills": [
+        "./skills/opencode-project-icon",
+        "./skills/worktree-only"
+      ]
+    },
+    {
+      "name": "external-mattpocock",
+      "description": "Unmodified copies, maintained by Matt Pocock at https://github.com/mattpocock/skills",
+      "source": "./",
+      "skills": [
+        "./external/mattpocock/ask-matt",
+        "./external/mattpocock/code-review",
+        "./external/mattpocock/codebase-design",
+        "./external/mattpocock/diagnosing-bugs",
+        "./external/mattpocock/domain-modeling",
+        "./external/mattpocock/grill-me",
+        "./external/mattpocock/grill-with-docs",
+        "./external/mattpocock/grilling",
+        "./external/mattpocock/handoff",
+        "./external/mattpocock/implement",
+        "./external/mattpocock/implement-spec",
+        "./external/mattpocock/improve-codebase-architecture",
+        "./external/mattpocock/pr",
+        "./external/mattpocock/prototype",
+        "./external/mattpocock/research",
+        "./external/mattpocock/retro",
+        "./external/mattpocock/setup-matt-pocock-skills",
+        "./external/mattpocock/tdd",
+        "./external/mattpocock/teach",
+        "./external/mattpocock/to-questionnaire",
+        "./external/mattpocock/to-spec",
+        "./external/mattpocock/to-tickets",
+        "./external/mattpocock/triage",
+        "./external/mattpocock/wait-what",
+        "./external/mattpocock/wayfinder",
+        "./external/mattpocock/wizard",
+        "./external/mattpocock/writing-for-agents"
+      ]
+    },
+    {
+      "name": "external-humanlayer",
+      "description": "Unmodified copies, maintained by HumanLayer at https://github.com/humanlayer/skills",
+      "source": "./",
+      "skills": [
+        "./external/humanlayer/show-me"
+      ]
+    },
+    {
+      "name": "external-caveman",
+      "description": "Unmodified copies, maintained by Julius Brussee at https://github.com/JuliusBrussee/caveman",
+      "source": "./",
+      "skills": [
+        "./external/caveman/caveman"
+      ]
+    }
+  ]
+}
