@@ -30,6 +30,20 @@ test("list names the colour an image shows, not the stored one", async (t) => {
   assert.deepEqual(stdout.trim().split("\t").slice(1, 3), ["purple", "image #00a0f0 (cyan)"])
 })
 
+test("a white symbol does not outweigh the tile behind it", async (t) => {
+  const box = sandbox(t, { alpha: { color: "gray", override: svgURL("#5c5c5c") } })
+  const histogram = "  90: (255,255,255,255) #FFFFFFFF white\n  60: (92,92,92,255) #5C5C5CFF srgba(92,92,92,1)"
+  const { stdout } = await box.icons(["list"], { FAKE_HISTOGRAM: histogram })
+  assert.equal(stdout.split("\t")[2], "image #5c5c5c (gray)")
+})
+
+test("list tries again when an image could not be read the first time", async (t) => {
+  const box = sandbox(t, { alpha: { color: "red", override: svgURL("#d92e3c") } })
+  const histogram = "  60: (217,46,60,255) #D92E3CFF srgba(217,46,60,1)"
+  const { stdout } = await box.icons(["list"], { FAKE_HISTOGRAM: histogram, FAKE_FLAKY: "1" })
+  assert.equal(stdout.split("\t")[2], "image #d92e3c (red)")
+})
+
 test("list still works when the image cannot be read", async (t) => {
   const box = sandbox(t, { alpha: { color: "purple", override: svgURL("#00a0f0") } })
   const { stdout, code } = await box.icons(["list"])

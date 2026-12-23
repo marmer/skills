@@ -10,11 +10,13 @@ Give OpenCode projects a **glanceable** icon: recognised at 16 px by colour firs
 
 ## 1. Scope
 
-Run `ICONS list`. It prints every current project with its stored colour, its image with the colour that image shows, and whether it is a git repo.
+Run `ICONS list`. It prints every current project with its stored colour, its image with the colour that image shows, whether it is a git repo, and its **environment**: the OpenCode server it lives on, if the user has configured several.
+
+Read [environments.md](environments.md) when the user mentions projects on another server or machine, wants frames, or `list` reports an environment it did not reach.
 
 - **No argument**: the project of the current directory (worktrees resolve to their project).
 - **Names**: those projects.
-- **`all`** (also `alle`): every listed git repo without an image. Name the ones you leave out.
+- **`all`** (also `alle`): every listed git repo without an image. Name the ones you leave out, and any environment that was not reached.
 
 Done when each project in scope is matched to one line of the list.
 
@@ -24,7 +26,7 @@ For each project, read what it is about (README, GLOSSARY, AGENTS.md, manifest) 
 
 **Official logo.** A project about one company or product (a customer, an app, a tool) gets the official logo as a proposal, ahead of drawn ones. Take it from the maker's own site or repo, SVG first, then the app icon. A wordmark is unreadable at 16 px, so prefer the emblem alone, on the brand colour. Tell the user where it came from.
 
-Pick colours by meaning, then by distance: first the ones no other project shows, and once all nine are taken, the least used. An image counts with the colour it shows, not with the stored one. A colour the user already chose stays:
+Pick colours by meaning, then by distance: first the ones no other project shows, and once all nine are taken, the least used. An image counts with the colour it shows, not with the stored one. The same project in another environment gets the same icon. A colour the user already chose stays:
 
 - several projects: keep it.
 - one project: at least one proposal keeps it, the others may differ.
@@ -42,7 +44,8 @@ Write `spec.json`, one entry per proposal:
 
 - `color` is the OpenCode colour behind the image: one of the nine.
 - `background` (optional) is any hex colour for the tile, such as `"#ffe600"`; `ink` (optional) one for the symbol.
-- `image` replaces `glyph` for a finished file, such as a logo: SVG, PNG or ICO, relative to `spec.json`.
+- `image` replaces `glyph` for a finished file, such as a logo: SVG, PNG or ICO, relative to `spec.json`. `"current"` takes the image the project already has.
+- `env` names the environment, for every project outside the local one. Its frame is added by `build`: draw without one, and give a transparent logo a `background`.
 
 - One project: three entries, `A` to `C`, with three different nouns. Vary the colour too.
 - Several projects: one entry each, keys `1`, `2`, …
@@ -68,11 +71,11 @@ If a project already has an image, ask separately whether to replace it.
 
 ## 5. Set
 
-For each accepted proposal: `ICONS set <directory> <color> <workdir>/<key>.<svg or png>`
+For each accepted proposal: `ICONS set <directory> <color> <workdir>/<key>.<svg or png>`, plus `--env <name>` outside the local environment. Quote Windows paths.
 
 It sets image and colour, reads both back, and fails if they differ. It refuses to overwrite an existing image; add `--replace` only after the user agreed to that project. The old image is backed up first and its path printed; pass that path on to the user.
 
-Undo: `ICONS set <directory> <color> <backup file> --replace` restores an image, `ICONS clear <directory>` removes it and leaves the colour. `set` takes any image file and converts what is not SVG to PNG.
+Undo: `ICONS set <directory> <color> <backup file> --replace` restores an image, `ICONS clear <directory>` removes it and leaves the colour, both with the same `--env`. `set` takes any image file and converts what is not SVG to PNG.
 
 ## When OpenCode behaves differently
 
@@ -82,4 +85,4 @@ If the API rejects a call or the app shows an icon other than the preview did, r
 - Drawing in the desktop app: `packages/desktop/crates/project-icon/src/lib.rs`
 - Colour values: `packages/ui/src/theme/v2/avatar.ts`
 
-Then fix `scripts/icons.mjs`, which holds a copy of the colours.
+Then fix the scripts: `scripts/icons.mjs` holds a copy of the colours, `scripts/environments.mjs` calls the API.

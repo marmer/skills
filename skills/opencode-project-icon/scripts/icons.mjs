@@ -3,13 +3,13 @@
 import { execFile } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
-import { basename, dirname, extname, join, resolve } from "node:path"
-import { promisify } from "node:util"
+import { dirname, extname, join, resolve } from "node:path"
+import { parseArgs, promisify } from "node:util"
+import { api, loadEnvironments, maxBody, pickEnvironment } from "./environments.mjs"
+import { framePNG, frameSVG, unframeSVG } from "./frame.mjs"
 
 const run = promisify(execFile)
 const BACKUPS = join(homedir(), ".local/share/opencode-project-icon/backups")
-// Linux caps a single argument at 128 KiB, and `opencode api` takes the body only as an argument.
-const MAX_BODY = 120_000
 
 // OpenCode's avatar colours (packages/ui/src/theme/v2/avatar.ts): light and dark background.
 const COLORS = {
@@ -40,68 +40,111 @@ const fail = (message) => {
   process.exit(1)
 }
 
-async function api(...args) {
-  const { stdout } = await run("opencode", ["api", ...args], { maxBuffer: 256 << 20 })
-  const body = JSON.parse(stdout)
-  if (body?._tag) throw new Error(body.message ?? body._tag)
-  return body
-}
+/** The last part of a path, which may come from a Windows server. */
+const base = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+const inLocation = (path, directory) => `${path}?location[directory]=${encodeURIComponent(directory)}`
 
-const allProjects = async () => {
-  const body = await api("get", "/api/project")
+const allProjects = async (env) => {
+  const body = await api(env, "get", "/api/project")
   return body.data ?? body
 }
 
-async function projectID(directory) {
-  const query = `/api/location?location[directory]=${encodeURIComponent(resolve(directory))}`
-  const { project } = await api("get", query)
+async function projectID(env, directory) {
+  const { project } = await api(env, "get", inLocation("/api/location", env.local ? resolve(directory) : directory))
   if (!project?.id || project.id === "global") fail(`No OpenCode project for ${directory}`)
   return project.id
 }
 
-async function findProject(directory) {
-  const id = await projectID(directory)
-  return (await allProjects()).find((p) => p.id === id) ?? fail(`Project ${id} is not in the project list`)
+async function findProject(env, directory) {
+  const id = await projectID(env, directory)
+  return (await allProjects(env)).find((p) => p.id === id) ?? fail(`Project ${id} is not in the project list`)
 }
 
-const nameOf = (p) => p.name || basename(p.canonical)
+const nameOf = (p) => p.name || base(p.canonical)
 const imageOf = (p) => p.icon?.override || (p.icon?.color ? undefined : p.icon?.url)
 
+const isTemp = (path) => /^\/tmp(\/|$)|\\AppData\\Local\\Temp(\\|$)/i.test(path)
+
+/** Whether a directory is a git repo; undefined if it does not exist. */
+async function gitState(env, directory) {
+  if (env.local) return existsSync(directory) ? existsSync(join(directory, ".git")) : undefined
+  try {
+    const { data } = await api(env, "get", inLocation("/api/fs/list", directory))
+    return data.some((entry) => /^\.git[\\/]?$/.test(entry.path))
+  } catch (e) {
+    if (e.tag === "LocationNotFoundError") return
+    if (e.tag) return false
+    throw e
+  }
+}
+
 /** Existing projects; of several entries for one directory only the one OpenCode uses now. */
-async function currentProjects() {
-  const projects = (await allProjects()).filter(
-    (p) => p.id !== "global" && !p.time.archived && !/^\/tmp(\/|$)/.test(p.canonical) && existsSync(p.canonical),
-  )
+async function currentProjects(env) {
+  const projects = (await allProjects(env)).filter((p) => p.id !== "global" && !p.time.archived && !isTemp(p.canonical))
   const count = Map.groupBy(projects, (p) => p.canonical)
-  const keep = await Promise.all(
-    projects.map(async (p) => count.get(p.canonical).length === 1 || (await projectID(p.canonical)) === p.id),
+  const checked = await Promise.all(
+    projects.map(async (p) => {
+      const git = await gitState(env, p.canonical)
+      if (git === undefined) return
+      if (count.get(p.canonical).length > 1 && (await projectID(env, p.canonical)) !== p.id) return
+      return { ...p, git, env }
+    }),
   )
-  return projects.filter((_, i) => keep[i]).sort((a, b) => b.time.active - a.time.active)
+  return checked.filter(Boolean).sort((a, b) => b.time.active - a.time.active)
+}
+
+/** The projects of several environments. One that cannot be reached is reported, the others still count. */
+async function projectsIn(environments) {
+  const found = await Promise.all(
+    environments.map((env) =>
+      currentProjects(env).catch((e) => {
+        if (environments.length === 1) throw e
+        console.error(`${env.name} was not reached: ${e.message}`)
+        return []
+      }),
+    ),
+  )
+  return found.flat()
+}
+
+/** A data URL as file extension and bytes. */
+function decode(url) {
+  const [, type, base64, data] = /^data:image\/([\w.+-]+)[^,]*?(;base64)?,(.*)$/s.exec(url ?? "") ?? []
+  if (!type) return
+  const ext = { "svg+xml": "svg", "x-icon": "ico", "vnd.microsoft.icon": "ico", jpeg: "jpg" }[type] ?? type
+  return { ext, bytes: base64 ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data)) }
 }
 
 /** The colour that catches the eye in an image: by area, saturated colours first. Undefined if unreadable. */
-async function visibleColor(url) {
-  const [, type, base64, data] = /^data:image\/([\w.+-]+)[^,]*?(;base64)?,(.*)$/s.exec(url) ?? []
-  if (!type) return
-  const format = { "svg+xml": "svg", "x-icon": "ico", "vnd.microsoft.icon": "ico" }[type] ?? type
-  const args = ["-background", "none", `${format}:-`, "-resize", "32x32", "-depth", "8", "-format", "%c", "histogram:info:-"]
+async function visibleColor(url, framed) {
+  const { ext, bytes } = decode(url) ?? {}
+  if (!ext) return
+  // Without the edge, the colour of a frame does not count.
+  const edge = framed ? ["-shave", "4x4"] : []
+  const args = ["-background", "none", `${ext}:-`, "-resize", "32x32", ...edge, "-depth", "8", "-format", "%c", "histogram:info:-"]
   const magick = run("magick", args)
   magick.child.stdin.on("error", () => {})
-  magick.child.stdin.end(base64 ? Buffer.from(data, "base64") : decodeURIComponent(data))
+  magick.child.stdin.end(bytes)
   const { stdout } = await magick.catch(() => ({ stdout: "" }))
-  const score = ({ count, hex }) => count * (0.1 + (Math.max(...rgb(hex)) - Math.min(...rgb(hex))) / 255)
+  // White is mostly the symbol, so it counts only when there is nothing else.
+  const score = ({ count, hex }) =>
+    Math.min(...rgb(hex)) > 240 ? count / 1000 : count * (0.1 + (Math.max(...rgb(hex)) - Math.min(...rgb(hex))) / 255)
   return [...stdout.matchAll(/^\s*(\d+):.*?#([\dA-F]{6})([\dA-F]{2})?\b/gim)]
     .filter(([, , , alpha]) => !alpha || parseInt(alpha, 16) > 127)
     .map(([, count, hex]) => ({ count: Number(count), hex: `#${hex.toLowerCase()}` }))
     .sort((a, b) => score(b) - score(a))[0]?.hex
 }
 
-async function list() {
-  for (const p of await currentProjects()) {
-    const image = imageOf(p)
-    const shown = image && (await visibleColor(image))
-    const repo = existsSync(join(p.canonical, ".git")) ? "git" : "-"
-    console.log([nameOf(p), p.icon?.color ?? "-", image ? (shown ? `image ${shown} (${nearest(shown)})` : "image") : "-", repo, p.canonical].join("\t"))
+async function list(environments) {
+  const projects = await projectsIn(environments)
+  const colorOf = (p) => imageOf(p) && visibleColor(imageOf(p), p.env.frame)
+  // At once: ImageMagick may start a slow program such as Inkscape for every SVG. Several of those can get in each
+  // other's way, so what failed gets a second try alone.
+  const colors = await Promise.all(projects.map(colorOf))
+  for (const [i, p] of projects.entries()) {
+    const shown = colors[i] ?? (await colorOf(p))
+    const state = imageOf(p) ? (shown ? `image ${shown} (${nearest(shown)})` : "image") : "-"
+    console.log([nameOf(p), p.icon?.color ?? "-", state, p.git ? "git" : "-", p.canonical, p.env.name].filter(Boolean).join("\t"))
   }
 }
 
@@ -133,36 +176,61 @@ function currentTile(p, dark) {
   return `<span class="letter" style="background:${bg}">${escape(nameOf(p)[0].toUpperCase())}</span>`
 }
 
-async function build(specFile, out) {
+/** The proposal's own image, without the frame. */
+async function draw(entry, env, specFile, out) {
+  if (!entry.image) return { ext: "svg", mime: "image/svg+xml", bytes: svg(entry) }
+  if (entry.image !== "current") return loadImage(resolve(dirname(specFile), entry.image))
+  const p = await findProject(env, entry.directory)
+  const current = decode(imageOf(p)) ?? fail(`${nameOf(p)} has no image`)
+  const file = join(out, `${entry.key}-current.${current.ext}`)
+  writeFileSync(file, current.ext === "svg" ? unframeSVG(current.bytes.toString()) : current.bytes)
+  return loadImage(file)
+}
+
+async function addFrame({ ext, mime, bytes }, { frame }, background, file) {
+  if (!frame) return { ext, mime, bytes }
+  if (ext === "svg") return { ext, mime, bytes: frameSVG(bytes.toString(), frame, background) }
+  writeFileSync(file, bytes)
+  const png = await run("magick", framePNG(file, frame, background), { encoding: "buffer" })
+  return { ext, mime, bytes: png.stdout }
+}
+
+async function build(environments, specFile, out) {
   const spec = JSON.parse(readFileSync(specFile, "utf8"))
-  const projects = await currentProjects()
+  const projects = await projectsIn(environments)
   mkdirSync(out, { recursive: true })
   const entries = []
   for (const entry of spec) {
     checkEntry(entry)
-    const { ext, mime, bytes } = entry.image
-      ? await loadImage(resolve(dirname(specFile), entry.image))
-      : { ext: "svg", mime: "image/svg+xml", bytes: svg(entry) }
+    const env = pickEnvironment(environments, entry.env)
+    // On a glyph the background is already drawn; the frame continues it.
+    const behind = entry.background ?? (entry.glyph && COLORS[entry.color][0])
+    const drawn = await draw(entry, env, specFile, out)
+    const { ext, mime, bytes } = await addFrame(drawn, env, behind, join(out, `${entry.key}-unframed.png`))
     writeFileSync(join(out, `${entry.key}.${ext}`), bytes)
-    entries.push({ ...entry, id: await projectID(entry.directory), src: dataURL(mime, bytes) })
+    entries.push({ ...entry, env, id: await projectID(env, entry.directory), src: dataURL(mime, bytes) })
   }
 
   const sidebar = (chosen, dark) => {
-    const isChosen = (p) => chosen.some((e) => e.id === p.id)
+    // Clones of one repo share their ID across environments.
+    const entryOf = (p) => chosen.find((e) => e.id === p.id && e.env === p.env)
     // One proposal needs only a few neighbours to compare with, coloured ones first.
-    const neighbours = projects.filter((p) => !isChosen(p)).sort((a, b) => !!b.icon - !!a.icon)
-    const shown = chosen.length === 1 ? [...projects.filter(isChosen), ...neighbours.slice(0, 7)] : projects
-    const rows = shown.map((p) => {
-      const entry = chosen.find((e) => e.id === p.id)
+    const neighbours = projects.filter((p) => !entryOf(p)).sort((a, b) => !!b.icon - !!a.icon)
+    const shown = chosen.length === 1 ? [...projects.filter(entryOf), ...neighbours.slice(0, 7)] : projects
+    const row = (p) => {
+      const entry = entryOf(p)
       return `<div class="row${entry ? " new" : ""}">${entry ? tile(entry.src, 16) : currentTile(p, dark)}<span>${escape(nameOf(p))}</span></div>`
-    })
-    return `<div class="side ${dark ? "dark" : "light"}">${rows.join("")}</div>`
+    }
+    const groups = [...Map.groupBy(shown, (p) => p.env.name)].map(
+      ([name, members]) => (name ? `<b>${escape(name)}</b>` : "") + members.map(row).join(""),
+    )
+    return `<div class="side ${dark ? "dark" : "light"}">${groups.join("")}</div>`
   }
   const card = (e) =>
-    `<div class="card"><h2>${escape(e.key)} · ${escape(e.label)}</h2><p>${escape(basename(e.directory))} · ${escape([e.color, e.background].filter(Boolean).join(" · "))}</p><div class="sizes">${[64, 32, 16].map((s) => tile(e.src, s)).join("")}<canvas width="16" height="16"></canvas></div></div>`
+    `<div class="card"><h2>${escape(e.key)} · ${escape(e.label)}</h2><p>${escape([base(e.directory), e.env.name, e.color, e.background].filter(Boolean).join(" · "))}</p><div class="sizes">${[64, 32, 16].map((s) => tile(e.src, s)).join("")}<canvas width="16" height="16"></canvas></div></div>`
 
   // Proposals for one project compete, so each gets its own sidebar; otherwise they share one.
-  const single = new Set(entries.map((e) => e.id)).size === 1
+  const single = new Set(entries.map((e) => `${e.env.name} ${e.id}`)).size === 1
   const both = (chosen) => `<div class="sides">${sidebar(chosen, false)}${sidebar(chosen, true)}</div>`
   const body = single
     ? `<main class="compare">${entries.map((e) => `<section>${card(e)}${both([e])}</section>`).join("")}</main>`
@@ -182,6 +250,7 @@ canvas{width:96px;height:96px;image-rendering:pixelated}
 .light{background:#fff;color:#18181b}.dark{background:#18181b;color:#e4e4e7}
 .row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:13px}
 .row span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side b{display:block;padding:8px 8px 2px;font-size:11px;opacity:.7}
 .new{background:#8882;font-weight:600}
 .letter{width:16px;height:16px;flex:none;border-radius:4px;color:#fff;font:530 11px/16px system-ui;text-align:center}
 </style>${body}<script>
@@ -211,50 +280,60 @@ async function loadImage(file) {
   return { ext: "png", mime: "image/png", bytes: png.stdout }
 }
 
-function backup(p) {
-  const match = /^data:image\/([\w.+-]+)(;base64)?,(.*)$/s.exec(p.icon?.override ?? "")
-  if (!match) return
-  const [, type, base64, data] = match
-  const ext = { "svg+xml": "svg", "x-icon": "ico", "vnd.microsoft.icon": "ico", jpeg: "jpg" }[type] ?? type
+function backup(env, p) {
+  const image = decode(p.icon?.override)
+  if (!image) return
   mkdirSync(BACKUPS, { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, "-")
-  const file = join(BACKUPS, `${basename(p.canonical)}-${p.icon.color ?? "nocolor"}-${stamp}.${ext}`)
-  writeFileSync(file, base64 ? Buffer.from(data, "base64") : decodeURIComponent(data))
+  const name = [env.name?.replace(/[^\w-]+/g, "_"), base(p.canonical), p.icon.color ?? "nocolor", stamp].filter(Boolean).join("-")
+  const file = join(BACKUPS, `${name}.${image.ext}`)
+  writeFileSync(file, image.bytes)
   console.log(`Backup: ${file}`)
 }
 
-async function patchIcon(p, icon) {
+async function patchIcon(env, p, icon) {
   const body = JSON.stringify({ icon })
-  if (body.length > MAX_BODY) fail(`Image too large (${body.length} bytes, at most ${MAX_BODY}). Simplify it or use a PNG.`)
-  await api("patch", `/api/project/${p.id}`, "--data", body)
-  const saved = (await allProjects()).find((x) => x.id === p.id)?.icon ?? {}
+  if (body.length > maxBody(env)) fail(`Image too large (${body.length} bytes, at most ${maxBody(env)}). Simplify it or use a PNG.`)
+  await api(env, "patch", `/api/project/${p.id}`, "--data", body)
+  const saved = (await allProjects(env)).find((x) => x.id === p.id)?.icon ?? {}
   for (const [key, value] of Object.entries(icon))
     if ((saved[key] ?? "") !== value) fail(`${nameOf(p)}: ${key} was not saved`)
 }
 
-async function set(directory, color, file, replace) {
+async function set(env, directory, color, file, replace) {
   checkColor(color)
-  const p = await findProject(directory)
+  const p = await findProject(env, directory)
   if (p.icon?.override && !replace) fail(`${nameOf(p)} already has an image. Ask the user, then add --replace.`)
   const { mime, bytes } = await loadImage(file)
   const override = dataURL(mime, bytes)
-  backup(p)
-  await patchIcon(p, { color, override })
-  console.log(`Set: ${nameOf(p)} (${color})`)
+  backup(env, p)
+  await patchIcon(env, p, { color, override })
+  console.log(`Set: ${nameOf(p)} (${[color, env.name].filter(Boolean).join(", ")})`)
 }
 
-async function clear(directory) {
-  const p = await findProject(directory)
-  backup(p)
-  await patchIcon(p, { override: "" })
+async function clear(env, directory) {
+  const p = await findProject(env, directory)
+  backup(env, p)
+  await patchIcon(env, p, { override: "" })
   console.log(`Image removed: ${nameOf(p)}`)
 }
 
-const args = process.argv.slice(2)
-const replace = args.includes("--replace")
-const [command, ...rest] = args.filter((a) => a !== "--replace")
-const usage = "Usage: icons.mjs list | build <spec.json> <outdir> | set <directory> <color> <file> [--replace] | clear <directory>"
-const commands = { list: [list, 0], build: [build, 2], set: [(d, c, f) => set(d, c, f, replace), 3], clear: [clear, 1] }
-const [action, arity] = commands[command] ?? fail(usage)
-if (rest.length !== arity) fail(usage)
-await action(...rest).catch((e) => fail(e.stderr || e.message))
+const usage =
+  "Usage: icons.mjs list | build <spec.json> <outdir> | set <directory> <color> <file> [--replace] | clear <directory>\nlist, set and clear take --env <name>."
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { replace: { type: "boolean" }, env: { type: "string" } },
+  })
+  const [command, ...rest] = positionals
+  const arity = { list: 0, build: 2, set: 3, clear: 1 }[command]
+  if (rest.length !== arity) fail(usage)
+  const environments = loadEnvironments()
+  if (command === "list") return list(values.env === undefined ? environments : [pickEnvironment(environments, values.env)])
+  if (command === "build") return build(environments, ...rest)
+  const env = pickEnvironment(environments, values.env)
+  return command === "set" ? set(env, ...rest, values.replace) : clear(env, ...rest)
+}
+
+await main().catch((e) => fail(e.stderr || e.message))
