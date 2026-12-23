@@ -10,29 +10,29 @@ For this session you are the **orchestrator**: stay light, subagents do the work
 
 ## Load the profile
 
-The profile says which models may do what. It holds limits and, for each harness, a **table** of tiers and classes. A **tier** is a group of similarly strong models that the user names and ranks. A file's table is always complete. Up to three files hold the profile:
+The profile holds limits and, per harness, a complete **table** of tiers and classes; a **tier** is a user-named, ranked group of similarly strong models. Up to three files hold it:
 
-1. `docs/agents/models.md` in the checkout: the **committed rules**, for everyone. They apply as soon as the file is there.
-2. `~/.agents/orchestrate/projects/<project>.md`: the user's own, for this project.
-3. `~/.agents/orchestrate/models.md`: the user's own, for all projects.
+1. `docs/agents/models.md`: the **committed rules**, for everyone, as soon as the file is in the checkout.
+2. `~/.agents/orchestrate/projects/<project>.md`: the user's, for this project.
+3. `~/.agents/orchestrate/models.md`: the user's, for all projects.
 
-`<project>` comes from the remote address: host and path without user, password, port or `.git`, joined by `-`. So `git@host:owner/name.git` and `https://host/owner/name` both give `host-owner-name`. Without a remote, take the main worktree's path, with `-` for `/`.
+`<project>` is the remote's host and path without user, password, port or `.git`, joined by `-`: `git@host:owner/name.git` and `https://host/owner/name` both give `host-owner-name`. Without a remote, it is the main worktree's path with `-` for `/`.
 
 Which file counts:
 
-- **With committed rules**, they are the **base**: limits and table. Only file 2 deviates: its table replaces theirs, and its limits count where stricter.
+- **With committed rules**, they are the **base**. Only 2 deviates: its table replaces theirs, its stricter limits count.
 - **Without them**, 2 counts, and 3 fills in what 2 does not state. The base is where the limits come from.
 - The **table** comes whole from the first of 2, 1, 3 that has one for this harness.
-- A tier named in a limit means the tiers of the same file. If you cannot tell whether a model is above a ceiling or release line, treat it as above.
+- A limit naming a tier means its own file's tier. A model you cannot place against a ceiling or release line counts as above it.
 
 A model is **usable** for a subtask when the subtask's level permits it, the ceiling allows it and the harness offers it. A class is **served** when its tier or alternative has a usable model. When a class is not served and the profile does not say `ask`, [setup.md](setup.md) asks for the missing part.
 
-It is the user's explicit choice, so pass model and effort on every dispatch, even to tools that take a model only on the user's request.
+Pass the profile's model and effort on every dispatch, even to tools that take a model only on the user's request.
 
 Before reading the project, apart from its agent rules (`AGENTS.md` and the like):
 
-1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question. In that line, also say what they permit beyond file 3 (a provider, a level, a higher ceiling), so the user can tighten it in 2. Follow [setup.md](setup.md) if there is no base, a class is not served at the default level, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
-2. **Look at your own model.** The session's model is the user's choice. If the profile does not permit it for the default level, it lies above the ceiling, or you cannot place it, warn once with the reason, then carry on.
+1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question, and the line names what they permit beyond 3 (a provider, a level, a higher ceiling), for the user to tighten in 2. Follow [setup.md](setup.md) if there is no base, a class is not served at the default level, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
+2. **Look at your own model**, the user's choice. If it is not permitted for the default level, lies above the ceiling or cannot be placed, warn once with the reason and carry on.
 3. **Compare the table with the models on offer.** For a vanished model, propose a replacement, wait for the user's yes and save it as [setup.md](setup.md#5-save) says. Mention new models only during an update.
 
 Done when the base is confirmed (committed, this project's, or listed) and every class is served at the default level or says `ask`.
