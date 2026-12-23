@@ -1,0 +1,24 @@
+# Skills
+
+Agent skills, installable with `npx skills add marmer/skills`. One folder per skill: `skills/<name>/SKILL.md`.
+
+## Rules
+
+- Every script a skill uses has tests, in `tests/<skill>/`. A changed script changes its test first. Tests replace external services (`opencode api`, network) with fakes.
+- `npm run check` runs the tests and checks that `npx skills add` finds every skill. CI runs the same command.
+- The repo is public: customer names, private paths and third-party logos stay out.
+- Commits, issues and PRs are in English. Talk to the user in German.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `marmer/skills`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.

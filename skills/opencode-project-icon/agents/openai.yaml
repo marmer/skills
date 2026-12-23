@@ -1,0 +1,5 @@
+interface:
+  display_name: "OpenCode Project Icon"
+  short_description: "Propose and set project icons for OpenCode"
+policy:
+  allow_implicit_invocation: false
