@@ -16,12 +16,13 @@ The profile says which models may do what. It holds limits and, for each harness
 2. `~/.agents/orchestrate/projects/<project>.md`: the user's own, for this project.
 3. `~/.agents/orchestrate/models.md`: the user's own, for all projects.
 
-`<project>` is host and path of the remote address, without credentials, port or `.git`, as in `github.com-owner-name`. Without a remote it is the main worktree's path. Every `/` becomes `-`.
+`<project>` comes from the remote address: host and path without user, password, port or `.git`, joined by `-`. So `git@host:owner/name.git` and `https://host/owner/name` both give `host-owner-name`. Without a remote, take the main worktree's path, with `-` for `/`.
 
 Which file counts:
 
-- **Limits** come from the **base**, the first file that states limits. Under committed rules, the user's own limits count too where they are stricter: those in 2, or those in 3 if 2 states none.
-- The **table** comes whole from the first of 2, 3, 1 that has one for this harness.
+- **With committed rules**, they are the **base**: limits and table. Only file 2 deviates: its table replaces theirs, and its limits count where stricter.
+- **Without them**, 2 counts, and 3 fills in what 2 does not state. The base is where the limits come from.
+- The **table** comes whole from the first of 2, 1, 3 that has one for this harness.
 - A tier named in a limit means the tiers of the same file. If you cannot tell whether a model is above a ceiling or release line, treat it as above.
 
 A model is **usable** for a subtask when the subtask's level permits it, the ceiling allows it and the harness offers it. A class is **served** when its tier or alternative has a usable model. When a class is not served and the profile does not say `ask`, [setup.md](setup.md) asks for the missing part.
@@ -30,7 +31,7 @@ It is the user's explicit choice, so pass model and effort on every dispatch, ev
 
 Before reading the project, apart from its agent rules (`AGENTS.md` and the like):
 
-1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question. Follow [setup.md](setup.md) if there is no base, a class is not served at the default level, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
+1. **Find the profile.** Tell the user in one line which files apply; committed rules apply without a question. In that line, also say what they permit beyond file 3 (a provider, a level, a higher ceiling), so the user can tighten it in 2. Follow [setup.md](setup.md) if there is no base, a class is not served at the default level, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
 2. **Look at your own model.** The session's model is the user's choice. If the profile does not permit it for the default level, it lies above the ceiling, or you cannot place it, warn once with the reason, then carry on.
 3. **Compare the table with the models on offer.** For a vanished model, propose a replacement, wait for the user's yes and save it as [setup.md](setup.md#5-save) says. Mention new models only during an update.
 
@@ -100,7 +101,7 @@ Explore with the harness's exploration agent, change with its general agent.
 
 A fresh agent verifies every worker's result, one call per subtask, for a short verdict: pass or fail, up to 10 lines of evidence, touched files. It covers diff scope, tests, lint, build and the done criterion, and runs on the `verify` class. In the tier used, prefer a model from another provider than the worker's.
 
-For a `judgement` subtask the same call also judges the solution. It runs on at least the worker's tier, in that ranking, given goal and done criterion but not the worker's report.
+For a `judgement` subtask the same call also judges the solution. It runs on at least the worker's tier, given goal and done criterion but not the worker's report.
 
 **Delegate** reading diffs and logs. Read yourself only by reasoned exception: your own model is permitted for the material, and verdict and evidence contradict each other, the reading is tiny, or delegating would cost more. Ledger the reason.
 

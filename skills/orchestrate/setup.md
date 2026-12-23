@@ -2,13 +2,13 @@
 
 The profile records which models may do what. Limits are written once; tiers and classes belong to a **harness** (OpenCode, Claude Code, Copilot CLI, …) and are written once per harness.
 
-The files listed under "Load the profile" in [SKILL.md](SKILL.md) share one [format](#format); one of the user's own may hold only a table.
+The files listed under "Load the profile" in [SKILL.md](SKILL.md) share one [format](#format); one of the user's own may hold only a table or only limits.
 
 Enter at the step that fits:
 
 - **No base**: all steps.
 - **Own rules for this project**: all steps, with the global profile as the proposal.
-- **No table for this harness, or a class is not served**: steps 1, 4 and 5, for the missing part only; the limits stand. Start from the table in use and take proposals from the other files' tables. Map this harness's provider and model names to those in the limits and have the user confirm the mapping. For a provider without an entry in the limits, do steps 2 and 3 as well; committed rules stay as binding as they are.
+- **No table for this harness, or a class is not served**: steps 1, 4 and 5, for the missing part only; the limits stand. Start from the table in use and take proposals from the global one. Map this harness's provider and model names to those in the limits and have the user confirm the mapping. For a provider without an entry in the limits, do steps 2 and 3 as well; committed rules stay as binding as they are.
 - **Update requested**: all steps, with the current profile as the proposal. Over committed rules, ask whether the change is for this user or for everyone. Changing the global one affects every project that uses it; when the change concerns only this project, offer own rules instead. Name what is new, gone, or placed differently at today's prices.
 
 ## Is the global profile enough?
@@ -78,6 +78,8 @@ For new rules, let the user choose:
 
 **Loosening** the global profile (a provider permitted for more, a limit raised, a lower default level, a stricter path dropped) empties "Confirmed for", apart from the current project. Tightening it, or changing models, tiers, effort or runs, keeps the list.
 
+**Saving for everyone** while the user has a file 2 for this project: offer to remove or adapt it, so that it does not override what was just agreed.
+
 Done when the file is written and the user knows its path. Return to "Load the profile" in [SKILL.md](SKILL.md).
 
 ## Format
@@ -123,8 +125,8 @@ Names in the limits: vendor-a = cloud-a
 | Tier, weakest first | Models, preferred first | Effort | Runs |
 |---|---|---|---|
 | tiny | local/tiny | low–high | 2 |
-| small | cloud-a/small-model, cloud-b/mini-model | medium–high | 3 |
-| medium | cloud-a/medium-model | low–medium | 2 |
+| small | vendor-a/small-model, cloud-b/mini-model | medium–high | 3 |
+| medium | vendor-a/medium-model | low–medium | 2 |
 
 | Class | Start | Alternatives |
 |---|---|---|
