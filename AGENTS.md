@@ -4,7 +4,7 @@ Agent skills, installable with `npx skills add marmer/skills`. One folder per sk
 
 ## Rules
 
-- Write and change own skills and agent documents (`AGENTS.md`, `docs/agents/`) with the `writing-for-agents` skill.
+- Write and change own skills and agent documents (`AGENTS.md`, `docs/agents/`) with the `writing-for-agents` skill; `external/` is exempt.
 - Every script a skill uses has tests, in `tests/<skill>/`. A changed script changes its test first. Tests replace external services (`opencode api`, network) with fakes.
 - `npm run check` runs the tests and checks that `npx skills add` finds every skill. CI runs the same command.
 - `external/` holds copies maintained elsewhere: change them upstream only. `external.json` lists the sources, `npm run external sync` fetches them. After adding, renaming or removing an own skill, run `npm run external generate`.
