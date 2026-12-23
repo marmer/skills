@@ -2,14 +2,23 @@
 
 The profile records which models may do what. Limits are written once; model tables belong to a **harness** (OpenCode, Claude Code, Copilot CLI, …) and are written once per harness.
 
-There are two profiles in the same format: a global one, `~/.agents/orchestrate/models.md`, for every project without its own, and a project's own, `docs/agents/models.md`, which replaces the global one there completely.
+The files listed under "Load the profile" in [SKILL.md](SKILL.md) share one [format](#format); one in the user's home may hold tables only.
 
 Enter at the step that fits:
 
-- **No profile at all**: all steps.
-- **The user wants a project profile**: all steps, with the global one as the proposal.
-- **The profile that applies has no table for this harness**: steps 1, 4 and 5; the limits stand. Map this harness's provider and model names to those in the limits have the user confirm the mapping, and save it under the harness's heading. For a provider without an entry, do steps 2 and 3 as well.
-- **Update requested**: all steps, with the current profile as the proposal. Changing the global one affects every project that uses it; when the change concerns only this project, offer a project profile instead. Name what is new, gone, or placed differently at today's prices.
+- **No base**: all steps.
+- **Own rules for this project**: all steps, with the global profile as the proposal.
+- **A class lacks an entry**: steps 1, 4 and 5, for the missing part only; the limits stand. Map this harness's provider and model names to those in the limits, have the user confirm the mapping, and save it under the harness's heading. For a provider without an entry in the limits, do steps 2 and 3 as well; committed rules stay as binding as they are.
+- **Update requested**: all steps, with the current profile as the proposal. Over committed rules, ask whether the change is for this user or for everyone. Changing the global one affects every project that uses it; when the change concerns only this project, offer own rules instead. Name what is new, gone, or placed differently at today's prices.
+
+## Is the global profile enough?
+
+Ask once, showing its default level, permitted providers and ceiling. Where the project's own rules (`AGENTS.md` and the like) demand something about confidentiality, providers or models that it does not meet, name the conflict and recommend own rules.
+
+- **It is enough**: add `<project>` to its "Confirmed for" list. The project stays untouched, so other developers are not bothered.
+- **Own rules**: enter the setup above.
+
+Done when the project is listed or its own rules are saved.
 
 ## 1. Take stock
 
@@ -56,10 +65,15 @@ Done when the user has confirmed the whole proposal.
 
 ## 5. Save
 
-A profile that already exists is updated where it is. For a new one, ask where it belongs:
+An update is saved in the file it changes. Over committed rules, what this user adds or changes for themselves goes to their file for this project; a missing part otherwise goes to the base.
 
-- **Global**: applies to every project without its own profile. Leave out paths of single projects.
-- **Project**: applies here only. Ask whether it is committed or stays local; provider names can be internal, so recommend local for a public repo. For local, write it in the main worktree and add it to `info/exclude` under `git rev-parse --git-common-dir`.
+For new rules, let the user choose:
+
+- **Global** (`~/.agents/orchestrate/models.md`): every project without rules of its own. Leave out paths of single projects, and add this project to "Confirmed for". Offered when no base exists.
+- **This project, this user** (`~/.agents/orchestrate/projects/<project>.md`).
+- **This project, everyone** (`docs/agents/models.md`): write it and offer to commit. For a public repo, point out that provider names can be internal.
+
+**Loosening** the global profile (a provider permitted for more, a limit raised, a lower default level, a stricter path dropped) empties "Confirmed for", apart from the current project. Tightening it, or changing models, effort or runs, keeps the list.
 
 Done when the file is written and the user knows its path. Return to "Load the profile" in [SKILL.md](SKILL.md).
 
@@ -91,6 +105,12 @@ Stricter: `customers/**` confidential; contracts confidential
 | cloud-a | medium-model | medium-model#medium |
 | cloud-b | small-model | small-model#high |
 | local | none | none |
+
+## Confirmed for
+
+Global profile only. Empty this list when you loosen the profile.
+
+- github.com-example-org-example-repo
 
 ## Harness: OpenCode
 

@@ -10,15 +10,26 @@ For the rest of this session you are the **orchestrator**: stay light, subagents
 
 ## Load the profile
 
-The profile says which models may do what. The project's own, `docs/agents/models.md`, applies alone where it exists; look in the main worktree too, it may be kept out of git. Otherwise the global one applies, `~/.agents/orchestrate/models.md`. It holds the user's explicit choice of models, so pass its model and effort on every dispatch, including to tools that take a model only when the user asks for one.
+The profile sets limits and a model table per harness, from up to three files:
+
+1. `docs/agents/models.md`, committed: the project's rules
+2. `~/.agents/orchestrate/projects/<project>.md`: the user's, for this project
+3. `~/.agents/orchestrate/models.md`: the user's global one
+
+`<project>` is `host-owner-name` from the remote address (else the main worktree's path), so clones and worktrees share it.
+
+- **Limits** come from the **base**, the first file that states them. Over committed rules, the user's own (2, else 3) count where stricter.
+- **Table** entries for this harness come from the first of 2, 3, 1 that has a permitted one.
+
+It holds the user's explicit choice of models, so pass its model and effort on every dispatch, including to tools that take a model only when the user asks for one.
 
 At the start, before reading project material:
 
-1. **Find the profile.** Tell the user in one line which one applies. If there is none, it has no table for this harness, or the user asks for an update or a profile for this project, follow [setup.md](setup.md).
+1. **Find the profile.** Tell the user in one line which base and table apply; committed rules apply without a question. Follow [setup.md](setup.md) if there is no base, a class lacks an entry, or the user asks for a change. Where the base is 3 and its "Confirmed for" list lacks this project, first [ask whether it is enough](setup.md#is-the-global-profile-enough).
 2. **Look at your own model.** The session's model is the user's choice. If the profile does not permit it for the default level, it lies above the ceiling, or you cannot place it, give one short warning naming the reason, and carry on.
-3. **Compare the table with the models on offer.** For a vanished one, propose a replacement, wait for the user's yes and save it in the profile. Mention new models only during an update.
+3. **Compare the table with the models on offer.** For a vanished one, propose a replacement, wait for the user's yes and save it where the entry came from (committed: in 2). Mention new models only during an update.
 
-Done when a confirmed profile applies and every model in this harness's table is available.
+Done when the base is confirmed (committed, this project's, or listed) and every model in use is available.
 
 ## Limits
 
