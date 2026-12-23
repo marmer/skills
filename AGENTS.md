@@ -6,6 +6,8 @@ Agent skills, installable with `npx skills add marmer/skills`. One folder per sk
 
 - Every script a skill uses has tests, in `tests/<skill>/`. A changed script changes its test first. Tests replace external services (`opencode api`, network) with fakes.
 - `npm run check` runs the tests and checks that `npx skills add` finds every skill. CI runs the same command.
+- `external/` holds copies maintained elsewhere: change them upstream only. `external.json` lists the sources, `npm run external sync` fetches them. After adding, renaming or removing an own skill, run `npm run external generate`.
+- An update of `external/` is merged by the user, after reading the diff: skills are instructions that run with the user's permissions.
 - The repo is public: customer names, private paths and third-party logos stay out.
 - Commits, issues and PRs are in English. Talk to the user in German.
 

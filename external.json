@@ -1,0 +1,26 @@
+[
+  {
+    "name": "mattpocock",
+    "author": "Matt Pocock",
+    "repo": "mattpocock/skills",
+    "license": "MIT",
+    "licenseFiles": ["LICENSE"],
+    "manifest": ".claude-plugin/plugin.json"
+  },
+  {
+    "name": "humanlayer",
+    "author": "HumanLayer",
+    "repo": "humanlayer/skills",
+    "license": "MIT",
+    "licenseFiles": ["LICENSE"],
+    "skills": ["plugins/show-me/skills/show-me"]
+  },
+  {
+    "name": "caveman",
+    "author": "Julius Brussee",
+    "repo": "JuliusBrussee/caveman",
+    "license": "Apache-2.0",
+    "licenseFiles": ["LICENSE", "LICENSE-MIT", "NOTICE"],
+    "skills": ["skills/caveman"]
+  }
+]

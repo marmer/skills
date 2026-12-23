@@ -1,0 +1,16 @@
+{
+  "repo": "https://github.com/JuliusBrussee/caveman",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "license": "Apache-2.0",
+  "licenseFiles": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE-MIT": "5eb826cd03151bcc7cce3f80d40e87733237fedfc6c36d6908aca5fd650a0bdb",
+    "NOTICE": "14a6f7ba4406a876c904dd2a167cd4f05d348cb3e53af2a3c5164b724ba7c129"
+  },
+  "skills": {
+    "caveman": {
+      "path": "skills/caveman",
+      "sha256": "8dd75b3ad1dccebfc375f3ec73e714b02ef5666791416f228d8ebc53c8540597"
+    }
+  }
+}

@@ -6,6 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "check": "npm test && node scripts/check-install.mjs"
+    "external": "node scripts/external.mjs",
+    "check": "npm test && npm run --silent external check && node scripts/check-install.mjs"
   }
 }
