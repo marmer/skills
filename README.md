@@ -21,7 +21,7 @@ npx skills add marmer/skills --skill opencode-project-icon --global
 | Skill | What it does |
 |---|---|
 | [opencode-project-icon](skills/opencode-project-icon/SKILL.md) | Proposes icons for your OpenCode Desktop projects, previews them at sidebar size and sets the ones you pick. Draws symbols or uses an official logo. |
-| [worktree-only](skills/worktree-only/SKILL.md) | Keeps all changes of a task in its own git worktree and leaves the branch there for you. Written in German. |
+| [worktree-only](skills/worktree-only/SKILL.md) | Keeps all changes of a task in its own git worktree and leaves the branch there for you. |
 
 You start both yourself, for example with `/opencode-project-icon`; the agent does not reach for them on its own.
 

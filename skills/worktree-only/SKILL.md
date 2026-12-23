@@ -1,21 +1,21 @@
 ---
 name: worktree-only
-description: Änderungen isoliert in einem eigenen Worktree durchführen und den Integrationsbranch dort belassen.
+description: Make changes in isolation in a dedicated worktree and leave the integration branch there.
 disable-model-invocation: true
 ---
 
 # Worktree-only
 
-Führe den beauftragten Arbeitsumfang ausschließlich in einem eigenen Git-Worktree aus. Das aktive Arbeitsverzeichnis des Nutzers bleibt währenddessen für ihn und andere Sessions frei.
+Carry out the requested work exclusively in a dedicated git worktree. The user's active working directory stays free for them and other sessions in the meantime. Talk to the user in their language.
 
-## Ablauf
+## Steps
 
-1. **Ausgangslage prüfen.** Lies die Projektanweisungen und prüfe Git-Status, Branch und vorhandene Worktrees. Behandle uncommittete Änderungen und unbekannte Dateien als fremde Arbeit: Frage nach, ob diese in den Worktree mitgenommen oder aufgeräumt werden sollen.
-2. **Worktree samt Integrationsbranch bereitstellen.** Erzeuge einen eigenen, aufgabenbezogenen Worktree. Lege darin vor der ersten Änderung einen eigenen Integrationsbranch an; arbeite nicht detached und verwende keinen Branch, der in einem anderen Worktree ausgecheckt ist. Bei parallelen Teilaufgaben bleiben auch deren Änderungen in separaten Worktrees und werden nur in den Integrationsbranch dieses Auftrags übernommen.
-3. **Isoliert arbeiten.** Bearbeite Dateien, führe Befehle, Tests und Reviews im Auftrags-Worktree aus. Prüfe vor jedem Schreibbefehl das Arbeitsverzeichnis. Das ursprüngliche Arbeitsverzeichnis und andere Worktrees bleiben unangetastet.
-4. **Abschluss prüfen.** Stelle sicher, dass alle Änderungen im Integrationsbranch des Worktrees liegen und die passenden Prüfungen gelaufen sind. Wenn kein Worktree oder Branch sicher bereitgestellt werden kann, ändere keine Dateien und bitte den Nutzer um Klärung.
-5. **Übergeben, nicht aufräumen.** Melde den Abschluss mit Worktree-Pfad, Branch, Änderungen und Prüfergebnis. Lass Worktree und Branch bestehen, damit der Nutzer sie prüfen und weiterverwenden kann. Commit, Push, Merge, Cherry-pick, Worktree-Wechsel oder -Entfernung erfolgen nur bei ausdrücklichem Auftrag.
+1. **Check the starting point.** Read the project instructions and check git status, branch and existing worktrees. Treat uncommitted changes and unknown files as someone else's work: ask whether to bring them into the worktree or clean them up.
+2. **Set up the worktree and its integration branch.** Create a dedicated worktree named after the task. Before the first change, create its own integration branch there; do not work detached, and do not use a branch that is checked out in another worktree. With parallel subtasks, their changes also stay in separate worktrees and are merged only into this task's integration branch.
+3. **Work in isolation.** Edit files and run commands, tests and reviews in the task's worktree. Check the working directory before every command that writes. The original working directory and other worktrees stay untouched.
+4. **Check the result.** Make sure all changes are on the worktree's integration branch and the relevant checks have run. If a worktree or branch cannot be set up safely, change no files and ask the user how to proceed.
+5. **Hand over, do not clean up.** Report completion with worktree path, branch, changes and check results. Leave worktree and branch in place so the user can review and reuse them. Commit, push, merge, cherry-pick, and switching or removing worktrees happen only when explicitly requested.
 
-## Fertig-Kriterium
+## Done
 
-Die Arbeit ist erst abgeschlossen, wenn die Änderungen ausschließlich im aufgabenbezogenen Worktree liegen, der Integrationsbranch dort erhalten ist, die Prüfungen ausgeführt oder konkret als nicht ausführbar benannt sind und der Nutzer Pfad sowie Branch kennt.
+The work is done only when the changes are exclusively in the task's worktree, the integration branch still exists there, the checks have run or are named specifically as not runnable, and the user knows the path and the branch.
