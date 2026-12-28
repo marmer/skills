@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/mattpocock/skills",
-  "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+  "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
   "license": "MIT",
   "licenseFiles": {
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
@@ -24,7 +24,7 @@
     },
     "improve-codebase-architecture": {
       "path": "skills/engineering/improve-codebase-architecture",
-      "sha256": "00c852e8b40ce9a6cf9d7b91aab149a7c73c25ff1a01c0231dee957e1b8ccf4f"
+      "sha256": "60400e28fa0046c99de7a78d6e520a29b7d6a122868a5fbd9aa148ef8b17fe05"
     },
     "setup-matt-pocock-skills": {
       "path": "skills/engineering/setup-matt-pocock-skills",
@@ -48,7 +48,7 @@
     },
     "implement": {
       "path": "skills/engineering/implement",
-      "sha256": "d694ebdba8796fc2a10ee45f40b05c226f69dc78565208a393700e9ed3d9a997"
+      "sha256": "0b34d6eb9d0b77bd8c8e12b13165425de76e07a7ff941a5d149d1c10bf81bcd2"
     },
     "implement-spec": {
       "path": "skills/engineering/implement-spec",
@@ -64,7 +64,7 @@
     },
     "domain-modeling": {
       "path": "skills/engineering/domain-modeling",
-      "sha256": "fd1f1e289ba7222efab2ba0ca75929021acc3fa403e81921bf3a0e97c436a6b8"
+      "sha256": "dde3ca68c60d9d07cb3660e24e3eda34e9ea66947e77861eee0a2f3ead08187a"
     },
     "codebase-design": {
       "path": "skills/engineering/codebase-design",
